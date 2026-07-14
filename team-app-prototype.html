@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0D2318">
+<title>TEAM — פרוטוטייפ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pitch-dark:#0D2318;
+    --pitch:#17402B;
+    --pitch-light:#265B3C;
+    --chalk:#EEF3EC;
+    --card:#FFFFFF;
+    --line:#DDE6DE;
+    --ink:#0D1F16;
+    --ink-soft:#5A6B60;
+    --orange:#FF5A36;
+    --orange-deep:#E0431F;
+    --yellow:#FFC93C;
+    --shadow: 0 10px 30px rgba(13,35,23,0.18);
+    --radius: 20px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100%;}
+  html,body{margin:0;padding:0;}
+  html, body{ height:100%; }
+  body{
+    font-family:'Heebo',sans-serif;
+    background: var(--pitch-dark);
+    min-height:100%;
+    color:var(--ink);
+    overflow:hidden;
+    overscroll-behavior:none;
+  }
+  button, .chip, .card, .nav-btn, .nav-fab, .back-btn, .icon-btn, .sport-tile, .pin{
+    touch-action:manipulation;
+    -webkit-user-select:none; user-select:none;
+  }
+  button{ font-size:16px; }
+  a{ touch-action:manipulation; }
+  h1,h2,h3,.display{
+    font-family:'Rubik',sans-serif;
+    font-weight:900;
+    letter-spacing:-0.01em;
+  }
+
+  /* ===== App shell — fills the phone viewport, no decorative frame ===== */
+  .app{
+    width:100%;
+    max-width:560px;
+    height:100vh;
+    height:100dvh;
+    margin:0 auto;
+    background:var(--chalk);
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+  @media (min-width:561px){
+    .app{ box-shadow: 0 0 0 1px var(--line); }
+  }
+
+  .screen{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    opacity:0; pointer-events:none;
+    transform: translateY(10px);
+    transition: opacity .28s ease, transform .28s ease;
+    overflow:hidden;
+  }
+  .screen.active{ opacity:1; pointer-events:auto; transform:translateY(0); }
+
+  .scroll{
+    flex:1; min-height:0; overflow-y:auto; padding-bottom:110px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .scroll::-webkit-scrollbar{ width:0; }
+
+  /* ===== Top app bar ===== */
+  .topbar{
+    padding:calc(env(safe-area-inset-top,0px) + 16px) 20px 16px;
+    display:flex; align-items:center; justify-content:space-between;
+    flex-shrink:0;
+  }
+  .topbar .kicker{
+    font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-soft); font-weight:600;
+  }
+  .topbar h1{ font-size:26px; margin:2px 0 0; color:var(--pitch-dark); }
+  .avatar-btn{
+    width:38px;height:38px;border-radius:50%; background:var(--pitch); color:#fff;
+    display:flex;align-items:center;justify-content:center; font-family:'Rubik'; font-weight:800; font-size:14px;
+    border:none; cursor:pointer; flex-shrink:0;
+  }
+
+  /* ===== Bottom nav ===== */
+  .navbar{
+    position:absolute; bottom:0; left:0; right:0; height:84px;
+    background: var(--pitch-dark);
+    display:flex; align-items:center; justify-content:space-around;
+    padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px);
+    z-index:40;
+    border-top:1px solid rgba(255,255,255,0.06);
+  }
+  .navbar::before{
+    content:""; position:absolute; top:0; left:16px; right:16px; height:1px;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,0.35) 0 10px, transparent 10px 20px);
+  }
+  .nav-btn{
+    background:none;border:none; color:#8FB79C; display:flex; flex-direction:column; align-items:center; gap:4px;
+    font-family:'Heebo'; font-size:9.5px; font-weight:600; cursor:pointer; width:60px; padding:4px 0;
+  }
+  .nav-btn.active{ color:#fff; }
+  .nav-btn svg{ width:22px;height:22px; }
+  .nav-fab{
+    width:54px;height:54px;border-radius:50%;
+    background: linear-gradient(145deg, var(--orange), var(--orange-deep));
+    display:flex;align-items:center;justify-content:center;
+    color:#fff; font-size:26px; font-weight:900; border:none; cursor:pointer;
+    margin-top:-30px;
+    box-shadow: 0 8px 18px rgba(255,90,54,0.5), 0 0 0 6px var(--pitch-dark);
+  }
+
+  /* ===== Field-line divider ===== */
+  .field-divider{
+    height:1px; margin:4px 20px 18px;
+    background: repeating-linear-gradient(90deg, var(--line) 0 8px, transparent 8px 15px);
+  }
+
+  /* ===== Generic components ===== */
+  .section-label{
+    font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em;
+    color:var(--ink-soft); padding:0 20px; margin-bottom:10px; display:block;
+  }
+  .chip-row{ display:flex; gap:8px; overflow-x:auto; padding:0 20px 4px; scrollbar-width:none;}
+  .chip-row::-webkit-scrollbar{display:none;}
+  .chip{
+    flex-shrink:0; background:var(--card); border:1.5px solid var(--line); border-radius:100px;
+    padding:8px 16px; font-size:13px; font-weight:600; color:var(--ink); cursor:pointer; white-space:nowrap;
+  }
+  .chip.active{ background:var(--pitch); color:#fff; border-color:var(--pitch); }
+
+  .card{
+    background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+    margin:0 20px 14px; overflow:hidden; cursor:pointer; border:1px solid rgba(13,35,23,0.04);
+  }
+  .card-banner{
+    height:86px; display:flex; align-items:flex-end; padding:12px 16px;
+    background-size:cover; position:relative;
+  }
+  .card-banner::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(13,35,23,0) 20%, rgba(13,35,23,0.55) 100%); }
+  .badge{
+    position:relative; z-index:2; color:#fff; font-family:'Rubik'; font-weight:800; font-size:15px;
+  }
+  .badge-sport{
+    position:absolute; top:10px; left:12px; background:rgba(255,255,255,0.92); color:var(--pitch-dark);
+    font-size:10px; font-weight:700; padding:4px 9px; border-radius:100px; z-index:2;
+  }
+  .card-body{ padding:12px 16px 15px; }
+  .card-meta{ display:flex; gap:12px; font-size:12px; color:var(--ink-soft); margin-top:6px; flex-wrap:wrap; }
+  .card-meta span{ display:flex; align-items:center; gap:4px; }
+
+  .btn{
+    display:block; width:100%; text-align:center; border:none; border-radius:14px; padding:14px;
+    font-family:'Heebo'; font-weight:700; font-size:15px; cursor:pointer;
+  }
+  .btn-primary{ background:var(--orange); color:#fff; }
+  .btn-primary:active{ background:var(--orange-deep); }
+  .btn-ghost{ background:var(--card); color:var(--pitch-dark); border:1.5px solid var(--line); }
+  .btn-dark{ background:var(--pitch-dark); color:#fff; }
+
+  .field{ margin:0 20px 14px; }
+  .field label{ display:block; font-size:12px; font-weight:700; color:var(--ink-soft); margin-bottom:6px; }
+  .field input, .field select, .field textarea{
+    width:100%; border:1.5px solid var(--line); border-radius:12px; padding:12px 14px;
+    font-family:'Heebo'; font-size:16px; background:var(--card); color:var(--ink); resize:none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{ outline:2px solid var(--pitch); outline-offset:1px; }
+
+  .stat-row{ display:flex; gap:10px; padding:0 20px 6px; }
+  .stat-box{ flex:1; background:var(--card); border-radius:16px; padding:14px 10px; text-align:center; box-shadow:var(--shadow); }
+  .stat-box .num{ font-family:'Rubik'; font-weight:900; font-size:22px; color:var(--pitch); }
+  .stat-box .lbl{ font-size:11px; color:var(--ink-soft); font-weight:600; margin-top:2px; }
+
+  /* header hero */
+  .hero{
+    background: linear-gradient(160deg, var(--pitch) 0%, var(--pitch-dark) 100%);
+    padding:calc(env(safe-area-inset-top,0px) + 40px) 22px 26px; color:#fff; position:relative; overflow:hidden; flex-shrink:0;
+  }
+  .hero::before{
+    content:""; position:absolute; inset:0;
+    background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.04) 0 2px, transparent 2px 30px);
+  }
+  .hero .kicker{ font-size:12px; letter-spacing:0.18em; text-transform:uppercase; opacity:0.75; font-weight:700; position:relative; }
+  .hero h1{ font-size:34px; margin:6px 0 8px; position:relative; color:#fff; }
+  .hero p{ font-size:14px; opacity:0.85; line-height:1.6; margin:0; position:relative; max-width:280px; }
+
+  /* toggle pill */
+  .pill-toggle{ display:flex; background:rgba(255,255,255,0.12); border-radius:100px; padding:4px; margin-top:18px; position:relative; }
+  .pill-toggle button{
+    flex:1; border:none; background:none; color:#fff; font-family:'Heebo'; font-weight:600; font-size:13px;
+    padding:9px; border-radius:100px; cursor:pointer; opacity:0.7; position:relative; z-index:1;
+  }
+  .pill-toggle button.active{ background:#fff; color:var(--pitch-dark); opacity:1; }
+
+  /* chat */
+  .msg-row{ display:flex; padding:4px 16px; }
+  .msg-row.me{ justify-content:flex-start; flex-direction:row-reverse; }
+  .msg-bubble{
+    max-width:72%; padding:10px 14px; border-radius:16px; font-size:13.5px; line-height:1.5; margin:4px 0;
+  }
+  .msg-row:not(.me) .msg-bubble{ background:#fff; border:1px solid var(--line); border-radius:16px 16px 16px 4px; }
+  .msg-row.me .msg-bubble{ background:var(--pitch); color:#fff; border-radius:16px 16px 4px 16px; }
+  .msg-sender{ font-size:10.5px; font-weight:700; color:var(--pitch); margin-bottom:2px; }
+
+  /* map */
+  .map-wrap{ position:relative; margin:0 20px; border-radius:var(--radius); overflow:hidden; height:340px; box-shadow:var(--shadow); }
+  .pin{
+    position:absolute; width:34px; height:34px; background:var(--orange); border-radius:50% 50% 50% 0;
+    transform:rotate(-45deg); display:flex; align-items:center; justify-content:center; cursor:pointer;
+    box-shadow:0 4px 10px rgba(0,0,0,0.3); border:2px solid #fff;
+  }
+  .pin span{ transform:rotate(45deg); font-size:14px; }
+  .pin.me{ background:var(--pitch); }
+
+  /* small helpers */
+  .row-between{ display:flex; align-items:center; justify-content:space-between; padding:0 20px; }
+  .link-btn{ background:none;border:none;color:var(--pitch); font-weight:700; font-size:13px; cursor:pointer; padding:0 20px; }
+  .empty-note{ text-align:center; padding:30px 30px; color:var(--ink-soft); font-size:13px; line-height:1.6; }
+  .icon-btn{ background:var(--chalk); border:none; width:38px;height:38px;border-radius:50%; display:flex;align-items:center;justify-content:center; cursor:pointer; flex-shrink:0;}
+  .back-btn{ min-width:40px; min-height:40px; display:inline-flex; align-items:center; justify-content:center; margin-inline-start:-8px; }
+  .topbar .back-btn{ font-size:20px; }
+  .sport-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; padding:0 20px 6px; }
+  .sport-tile{ background:var(--card); border-radius:14px; padding:12px 4px; text-align:center; box-shadow:0 4px 10px rgba(13,35,23,0.06); cursor:pointer; }
+  .sport-tile .emo{ font-size:22px; }
+  .sport-tile .name{ font-size:10.5px; font-weight:700; margin-top:4px; color:var(--ink); }
+  .back-btn{ background:none; border:none; color:#fff; font-size:18px; cursor:pointer; }
+  .modal-sheet-title{ padding:18px 20px 6px; }
+  .about-text{ padding:0 20px; font-size:13.5px; line-height:1.75; color:var(--ink-soft); margin:0 0 20px; }
+
+  /* manager-only elements: hidden unless the group screen has .is-manager */
+  .mgr-only{ display:none; }
+  .is-manager .mgr-only{ display:block; }
+  .is-manager .mgr-only-flex{ display:flex; }
+
+  /* announcements board */
+  .announce-card{
+    background:linear-gradient(135deg, #FFF6E8, #FFEFD3); border-radius:16px; margin:0 20px 10px;
+    padding:12px 14px; border:1.5px solid #FFE1A3; position:relative;
+  }
+  .announce-card .pin-label{ font-size:10.5px; font-weight:700; color:var(--orange-deep); display:flex; align-items:center; gap:4px; margin-bottom:4px; }
+  .announce-card .txt{ font-size:13px; line-height:1.6; color:var(--ink); }
+  .announce-card .meta{ font-size:10.5px; color:var(--ink-soft); margin-top:6px; }
+  .add-announce-row{ display:flex; gap:8px; padding:0 20px 6px; }
+  .add-announce-row input{
+    flex:1; border:1.5px solid var(--line); border-radius:100px; padding:10px 16px;
+    font-family:'Heebo'; font-size:14px; background:var(--card);
+  }
+  .add-announce-row button{
+    background:var(--pitch); color:#fff; border:none; border-radius:100px; padding:0 18px;
+    font-family:'Heebo'; font-weight:700; font-size:13px; cursor:pointer; flex-shrink:0;
+  }
+
+  /* condition tags (join requirements) */
+  .tag-list{ display:flex; flex-wrap:wrap; gap:8px; padding:0 20px; margin-bottom:4px; }
+  .tag-chip{
+    display:flex; align-items:center; gap:6px; background:var(--chalk); border:1.5px solid var(--line);
+    border-radius:100px; padding:7px 8px 7px 14px; font-size:12.5px; font-weight:600; color:var(--ink);
+  }
+  .tag-chip button{
+    background:rgba(13,35,23,0.08); border:none; width:18px; height:18px; border-radius:50%;
+    color:var(--ink-soft); font-size:12px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  }
+  .add-tag-btn{
+    display:flex; align-items:center; gap:6px; background:none; border:1.5px dashed var(--pitch);
+    color:var(--pitch); border-radius:100px; padding:7px 14px; font-size:12.5px; font-weight:700; cursor:pointer;
+  }
+
+  /* expandable sport grid "more" tile */
+  .sport-tile.more-tile{ background:var(--chalk); border:1.5px dashed var(--ink-soft); box-shadow:none; }
+  .sport-tile.more-tile .emo{ font-size:18px; }
+
+  /* segmented top tabs (calendar) */
+  .seg-tabs{ display:flex; gap:8px; padding:0 20px 4px; }
+  .seg-tabs .chip{ flex:1; text-align:center; }
+
+  .invite-btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    background:var(--card); border:1.5px solid var(--line); color:var(--pitch-dark);
+    border-radius:14px; padding:13px; font-family:'Heebo'; font-weight:700; font-size:14px; cursor:pointer; width:100%;
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ============ 1. הרשמה ============ -->
+  <section class="screen active" id="screen-auth" style="overflow:hidden;">
+    <div class="hero" style="padding-top:calc(env(safe-area-inset-top,0px) + 56px); flex-shrink:0; display:flex; flex-direction:column;">
+      <span class="kicker">TEAM · חברים למגרש</span>
+      <h1>נמצא לך<br>קבוצה.</h1>
+      <p>מצטרפים לקבוצות ספורט לפי הענף, הגיל והאזור שלכם — ולא מפספסים משחק אף פעם.</p>
+      <div class="pill-toggle">
+        <button class="active" onclick="setAuthTab(this,'login')">התחברות</button>
+        <button onclick="setAuthTab(this,'signup')">הרשמה</button>
+      </div>
+    </div>
+    <div class="scroll" style="flex:1; padding:20px 0 30px; margin-top:-14px; overflow-y:auto;">
+      <div class="field"><label>שם מלא</label><input placeholder="לדוגמה: דני כהן"></div>
+      <div class="field"><label>מספר טלפון</label><input placeholder="05X-XXXXXXX"></div>
+      <div class="field" id="auth-extra">
+        <label>גיל</label><input placeholder="בחר/י גיל" type="number">
+      </div>
+      <div style="padding:0 20px;">
+        <button class="btn btn-primary" onclick="go('home')">כניסה לאפליקציה</button>
+        <p style="text-align:center; font-size:11px; color:var(--ink-soft); margin-top:12px; line-height:1.6;">
+          בהמשך אני מאשר/ת את תנאי השימוש ומדיניות הפרטיות
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. HOME ============ -->
+  <section class="screen" id="screen-home">
+    <div class="topbar">
+      <div>
+        <span class="kicker">בוקר טוב, דני 👋</span>
+        <h1>בית</h1>
+      </div>
+      <button class="avatar-btn" onclick="go('profile')">דכ</button>
+    </div>
+    <div class="scroll">
+
+      <span class="section-label">המשחקים הקרובים שלך</span>
+
+      <div class="card" onclick="go('calendar')">
+        <div class="card-body" style="display:flex; align-items:center; gap:14px; padding:14px 16px;">
+          <div style="text-align:center; min-width:44px;">
+            <div style="font-family:'Rubik'; font-weight:900; font-size:20px; color:var(--pitch);">20:00</div>
+            <div style="font-size:10.5px; color:var(--ink-soft); font-weight:600;">חמישי</div>
+          </div>
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:14px;">⚽ הפועל הצפון נגד מכבי דרום</div>
+            <div class="card-meta" style="margin-top:4px;"><span>📍 מגרש עירוני, כפ״ס</span><span>👥 8/10</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" onclick="go('calendar')">
+        <div class="card-body" style="display:flex; align-items:center; gap:14px; padding:14px 16px;">
+          <div style="text-align:center; min-width:44px;">
+            <div style="font-family:'Rubik'; font-weight:900; font-size:20px; color:var(--orange);">07:00</div>
+            <div style="font-size:10.5px; color:var(--ink-soft); font-weight:600;">שישי</div>
+          </div>
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:14px;">🏃 ריצת בוקר בפארק</div>
+            <div class="card-meta" style="margin-top:4px;"><span>📍 פארק הירקון</span><span>👥 12/15</span></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="link-btn" onclick="go('calendar')" style="margin:2px 0 4px;">כל האירועים ביומן ←</button>
+
+      <div class="field-divider" style="margin-top:16px;"></div>
+      <span class="section-label">קבוצות פעילות באזור שלך</span>
+
+      <div class="card" onclick="go('groupPreview')">
+        <div class="card-banner" style="background:linear-gradient(135deg,#1B5B3A,#0D2318);">
+          <span class="badge-sport">⚽ כדורגל</span>
+          <span class="badge">הפועל הצפון · כדורגל חמישיות</span>
+        </div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span>📍 כפר סבא · 2.1 ק"מ</span>
+            <span>👥 18 חברים</span>
+            <span>גילאי 25-38</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" onclick="go('groupPreview')">
+        <div class="card-banner" style="background:linear-gradient(135deg,#B5501E,#5A2609);">
+          <span class="badge-sport">🎾 פאדל</span>
+          <span class="badge">פאדל בוקר · שרון</span>
+        </div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span>📍 הרצליה · 6.4 ק"מ</span>
+            <span>👥 9 חברים</span>
+            <span>כל הגילאים</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" onclick="go('groupPreview')">
+        <div class="card-banner" style="background:linear-gradient(135deg,#1C4A7A,#0D2318);">
+          <span class="badge-sport">🏀 כדורסל</span>
+          <span class="badge">3X3 לילה · רעננה</span>
+        </div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span>📍 רעננה · 4.0 ק"מ</span>
+            <span>👥 14 חברים</span>
+            <span>גילאי 18-30</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 3. הקבוצות שלי ============ -->
+  <section class="screen" id="screen-myGroups">
+    <div class="topbar">
+      <div>
+        <span class="kicker">כל הקבוצות</span>
+        <h1>הקבוצות שלי</h1>
+      </div>
+      <button class="avatar-btn" onclick="go('profile')">דכ</button>
+    </div>
+    <div class="scroll">
+
+      <span class="section-label">קבוצות שאני מנהל</span>
+      <div class="card" onclick="openGroupDetail(true)">
+        <div class="card-banner" style="background:linear-gradient(135deg,#1B5B3A,#0D2318);">
+          <span class="badge-sport">⚽ כדורגל</span>
+          <span class="badge">הפועל הצפון · כדורגל חמישיות</span>
+        </div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span>📍 כפר סבא</span>
+            <span>👥 18 חברים</span>
+            <span>👑 מנהל קבוצה</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-divider"></div>
+
+      <span class="section-label">קבוצות שאני משתתף בהן</span>
+      <div class="card" onclick="openGroupDetail(false)">
+        <div class="card-banner" style="background:linear-gradient(135deg,#B5501E,#5A2609);">
+          <span class="badge-sport">🎾 פאדל</span>
+          <span class="badge">פאדל בוקר · שרון</span>
+        </div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span>📍 הרצליה</span>
+            <span>👥 9 חברים</span>
+            <span>חבר</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:6px 20px 20px;">
+        <button class="btn btn-ghost" onclick="go('search')">🔍 חיפוש קבוצה חדשה</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. עמוד קבוצה שלי (חבר בה / מנהל) ============ -->
+  <section class="screen" id="screen-groupDetail">
+    <div class="hero" style="padding:calc(env(safe-area-inset-top,0px) + 40px) 20px 20px;">
+      <button class="back-btn" onclick="goBack()">→ חזרה</button>
+      <h1 style="font-size:26px; margin-top:10px;">הפועל הצפון</h1>
+      <p>כדורגל חמישיות · כפר סבא ⚽ <span class="mgr-only" style="display:inline; background:rgba(255,255,255,0.18); border-radius:100px; padding:3px 10px; font-size:11px; font-weight:700; margin-inline-start:4px;">👑 את/ה מנהל/ת</span></p>
+    </div>
+    <div class="scroll" style="margin-top:-14px;">
+      <div class="stat-row" style="margin-top:10px;">
+        <div class="stat-box"><div class="num">18</div><div class="lbl">חברים</div></div>
+        <div class="stat-box"><div class="num">25-38</div><div class="lbl">טווח גילאים</div></div>
+        <div class="stat-box"><div class="num">142</div><div class="lbl">סה"כ מפגשים</div></div>
+      </div>
+
+      <div class="field-divider"></div>
+
+      <div class="row-between" style="margin-bottom:10px;">
+        <span class="section-label" style="padding:0; margin:0;">הודעות מהמנהל</span>
+      </div>
+      <div class="announce-card">
+        <div class="pin-label">📌 מנהל הקבוצה</div>
+        <div class="txt">שימו לב — המשחק ביום חמישי הוקדם לשעה 19:30 בגלל תפוסת מגרש. תעדכנו נוכחות בהקדם 🙏</div>
+        <div class="meta">נשלח ע"י איתי · אתמול</div>
+      </div>
+      <div id="announce-extra"></div>
+      <div class="add-announce-row mgr-only-flex" style="display:none;">
+        <input id="announce-input" placeholder="כתבו הודעה לכל חברי הקבוצה...">
+        <button onclick="postAnnouncement()">פרסום</button>
+      </div>
+
+      <div class="field-divider"></div>
+      <span class="section-label">אודות הקבוצה</span>
+      <p class="about-text">קבוצת כדורגל חמישיות שמשחקת כל שבוע בכפר סבא. האווירה חברית ותחרותית בו־זמנית, עם ליבה קבועה של שחקנים ופתיחות לחברים חדשים שעומדים בתנאי ההצטרפות.</p>
+
+      <span class="section-label">אירועים קרובים</span>
+      <div class="card" style="cursor:default;">
+        <div class="card-body">
+          <div style="font-weight:700; font-size:14px;">יום ה׳, 17.7 · 20:00</div>
+          <div class="card-meta"><span>📍 מגרש עירוני, כפר סבא</span><span>👥 8/10 אישרו</span></div>
+        </div>
+      </div>
+      <div class="card" style="cursor:default;">
+        <div class="card-body">
+          <div style="font-weight:700; font-size:14px;">יום ה׳, 24.7 · 20:00</div>
+          <div class="card-meta"><span>📍 מגרש עירוני, כפר סבא</span><span>👥 3/10 אישרו</span></div>
+        </div>
+      </div>
+
+      <div style="padding:10px 20px 8px;">
+        <button class="btn btn-primary" onclick="go('chat')">כניסה לצ'אט הקבוצה 💬</button>
+      </div>
+      <div class="mgr-only" style="padding:0 20px 8px;">
+        <button class="btn btn-dark" onclick="go('createGame')">📅 קביעת משחק חדש</button>
+      </div>
+      <div style="padding:0 20px 24px;">
+        <button class="invite-btn" onclick="createdToast('קישור הזמנה הועתק ✅')">📨 שליחת הזמנה להצטרפות לקבוצה</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. חיפוש קבוצה (כפתור +) ============ -->
+  <section class="screen" id="screen-search">
+    <div class="topbar" style="padding-top:calc(env(safe-area-inset-top,0px) + 16px);">
+      <button class="back-btn" style="color:var(--ink);" onclick="goBack()">→</button>
+      <h1 style="font-size:20px;">חיפוש קבוצה</h1>
+      <div style="width:24px;"></div>
+    </div>
+    <div class="scroll">
+      <span class="section-label">ענף ספורט</span>
+      <div class="sport-grid" id="search-sport-grid">
+        <div class="sport-tile active-tile" onclick="tileSelect(this)"><div class="emo">⚽</div><div class="name">כדורגל</div></div>
+        <div class="sport-tile" onclick="tileSelect(this)"><div class="emo">🏀</div><div class="name">כדורסל</div></div>
+        <div class="sport-tile" onclick="tileSelect(this)"><div class="emo">🏐</div><div class="name">כדורעף</div></div>
+        <div class="sport-tile" onclick="tileSelect(this)"><div class="emo">🎾</div><div class="name">פאדל</div></div>
+        <div class="sport-tile" onclick="tileSelect(this)"><div class="emo">🏃</div><div class="name">ריצה</div></div>
+        <div class="sport-tile" onclick="tileSelect(this)"><div class="emo">🚴</div><div class="name">רכיבה</div></div>
+        <div class="sport-tile" onclick="tileSelect(this)"><div class="emo">🧘</div><div class="name">יוגה</div></div>
+        <div class="sport-tile" onclick="tileSelect(this)"><div class="emo">♟️</div><div class="name">שחמט</div></div>
+        <div class="sport-tile extra-sport" style="display:none;" onclick="tileSelect(this)"><div class="emo">🎾</div><div class="name">טניס</div></div>
+        <div class="sport-tile extra-sport" style="display:none;" onclick="tileSelect(this)"><div class="emo">🏊</div><div class="name">שחייה</div></div>
+        <div class="sport-tile extra-sport" style="display:none;" onclick="tileSelect(this)"><div class="emo">🤾</div><div class="name">כדוריד</div></div>
+        <div class="sport-tile extra-sport" style="display:none;" onclick="tileSelect(this)"><div class="emo">🏊‍♂️</div><div class="name">טריאתלון</div></div>
+        <div class="sport-tile extra-sport" style="display:none;" onclick="tileSelect(this)"><div class="emo">🚶</div><div class="name">הליכה</div></div>
+        <div class="sport-tile extra-sport" style="display:none;" onclick="tileSelect(this)"><div class="emo">🤸</div><div class="name">פילאטיס</div></div>
+        <div class="sport-tile extra-sport" style="display:none;" onclick="tileSelect(this)"><div class="emo">🥊</div><div class="name">אגרוף</div></div>
+        <div class="sport-tile extra-sport" style="display:none;" onclick="tileSelect(this)"><div class="emo">🏋️</div><div class="name">כושר קבוצתי</div></div>
+        <div class="sport-tile extra-sport" style="display:none;" onclick="tileSelect(this)"><div class="emo">🎯</div><div class="name">סקווש</div></div>
+        <div class="sport-tile extra-sport" style="display:none;" onclick="tileSelect(this)"><div class="emo">🥋</div><div class="name">אומנויות לחימה</div></div>
+        <div class="sport-tile extra-sport" style="display:none;" onclick="tileSelect(this)"><div class="emo">⛳</div><div class="name">גולף</div></div>
+        <div class="sport-tile extra-sport" style="display:none;" onclick="tileSelect(this)"><div class="emo">🎱</div><div class="name">ביליארד</div></div>
+        <div class="sport-tile extra-sport" style="display:none;" onclick="tileSelect(this)"><div class="emo">🎳</div><div class="name">באולינג</div></div>
+        <div class="sport-tile extra-sport" style="display:none;" onclick="tileSelect(this)"><div class="emo">🏄</div><div class="name">SUP / גלישה</div></div>
+        <div class="sport-tile extra-sport" style="display:none;" onclick="tileSelect(this)"><div class="emo">🛹</div><div class="name">סקייטבורד</div></div>
+        <div class="sport-tile extra-sport" style="display:none;" onclick="tileSelect(this)"><div class="emo">🏅</div><div class="name">אתלטיקה</div></div>
+        <div class="sport-tile more-tile" id="more-sports-btn" onclick="toggleMoreSports(this)"><div class="emo">➕</div><div class="name">עוד</div></div>
+      </div>
+
+      <div class="field-divider"></div>
+      <div class="field"><label>אזור</label>
+        <select>
+          <option>צפון</option>
+          <option>חיפה והקריות</option>
+          <option selected>מרכז</option>
+          <option>שרון</option>
+          <option>גוש דן</option>
+          <option>ירושלים והסביבה</option>
+          <option>דרום</option>
+          <option>יהודה ושומרון</option>
+        </select>
+      </div>
+      <div class="field"><label>יישוב</label><input placeholder="עיר / יישוב"></div>
+      <div class="field"><label>גיל</label><input placeholder="הגיל שלך" type="number"></div>
+
+      <div style="padding:10px 20px 24px;">
+        <button class="btn btn-primary" onclick="go('searchResults')">חפש 🔍</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6. תוצאות חיפוש ============ -->
+  <section class="screen" id="screen-searchResults">
+    <div class="topbar" style="padding-top:calc(env(safe-area-inset-top,0px) + 16px);">
+      <button class="back-btn" style="color:var(--ink);" onclick="goBack()">→</button>
+      <h1 style="font-size:20px;">תוצאות חיפוש</h1>
+      <div style="width:24px;"></div>
+    </div>
+    <div class="scroll">
+      <div class="chip-row">
+        <div class="chip active" onclick="toggleResultsView(this,'list')">📋 רשימה</div>
+        <div class="chip" onclick="toggleResultsView(this,'map')">🗺️ מפה</div>
+      </div>
+      <div class="field-divider"></div>
+
+      <div id="results-list">
+        <div class="card" onclick="go('groupPreview')">
+          <div class="card-banner" style="background:linear-gradient(135deg,#1B5B3A,#0D2318);">
+            <span class="badge-sport">⚽ כדורגל</span>
+            <span class="badge">הפועל הצפון · כדורגל חמישיות</span>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span>📍 כפר סבא · 2.1 ק"מ</span>
+              <span>👥 18 חברים</span>
+              <span>גילאי 25-38</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" onclick="go('groupPreview')">
+          <div class="card-banner" style="background:linear-gradient(135deg,#1C4A7A,#0D2318);">
+            <span class="badge-sport">🏀 כדורסל</span>
+            <span class="badge">3X3 לילה · רעננה</span>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span>📍 רעננה · 4.0 ק"מ</span>
+              <span>👥 14 חברים</span>
+              <span>גילאי 18-30</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" onclick="go('groupPreview')">
+          <div class="card-banner" style="background:linear-gradient(135deg,#3C6E4F,#0D2318);">
+            <span class="badge-sport">⚽ כדורגל</span>
+            <span class="badge">מכבי דרום · ליגה חופשית</span>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span>📍 הוד השרון · 5.2 ק"מ</span>
+              <span>👥 22 חברים</span>
+              <span>גילאי 20-35</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="results-map" style="display:none;">
+        <div class="map-wrap">
+          <svg width="100%" height="100%" viewBox="0 0 350 340" xmlns="http://www.w3.org/2000/svg">
+            <rect width="350" height="340" fill="#DCE7DE"/>
+            <path d="M0 60 H350 M0 140 H350 M0 220 H350 M0 300 H350" stroke="#C7D6C9" stroke-width="2"/>
+            <path d="M60 0 V340 M140 0 V340 M220 0 V340 M300 0 V340" stroke="#C7D6C9" stroke-width="2"/>
+            <rect x="10" y="70" width="90" height="60" rx="8" fill="#c9dccb"/>
+            <rect x="180" y="150" width="70" height="90" rx="8" fill="#c9dccb"/>
+            <rect x="240" y="30" width="80" height="50" rx="8" fill="#c9dccb"/>
+          </svg>
+          <div class="pin" style="top:38%; left:28%;" onclick="go('groupPreview')"><span>⚽</span></div>
+          <div class="pin" style="top:62%; left:58%;" onclick="go('groupPreview')"><span>🏀</span></div>
+          <div class="pin" style="top:22%; left:72%;" onclick="go('groupPreview')"><span>⚽</span></div>
+          <div class="pin me" style="top:50%; left:46%;"><span>📍</span></div>
+        </div>
+        <p style="text-align:center; font-size:11.5px; color:var(--ink-soft); padding:14px 30px 0;">לחצו על סימון במפה לצפייה בפרטי הקבוצה</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7. עמוד קבוצה — תצוגה מקדימה (טרם הצטרפות) ============ -->
+  <section class="screen" id="screen-groupPreview">
+    <div class="hero" style="padding:calc(env(safe-area-inset-top,0px) + 40px) 20px 20px;">
+      <button class="back-btn" onclick="goBack()">→ חזרה</button>
+      <h1 style="font-size:26px; margin-top:10px;">הפועל הצפון</h1>
+      <p>כדורגל חמישיות · כפר סבא ⚽</p>
+    </div>
+    <div class="scroll" style="margin-top:-14px;">
+      <div class="stat-row" style="margin-top:10px;">
+        <div class="stat-box"><div class="num">18</div><div class="lbl">חברים</div></div>
+        <div class="stat-box"><div class="num">25-38</div><div class="lbl">טווח גילאים</div></div>
+        <div class="stat-box"><div class="num">142</div><div class="lbl">סה"כ מפגשים</div></div>
+      </div>
+
+      <div class="field-divider"></div>
+      <span class="section-label">תנאי הצטרפות שקבע מנהל הקבוצה</span>
+      <div class="card" style="cursor:default; box-shadow:none; border:1.5px solid var(--line);">
+        <div class="card-body">
+          <div style="font-size:13px; line-height:1.9;">
+            ✅ גיל 25–38 &nbsp;·&nbsp; ✅ מגורים באזור השרון<br>
+            ✅ אישור נוכחות ל-3 המשחקים האחרונים<br>
+            ✅ עד 20 חברים בקבוצה
+          </div>
+        </div>
+      </div>
+
+      <span class="section-label">המשחק הקרוב</span>
+      <div class="card" style="cursor:default;">
+        <div class="card-body">
+          <div style="font-weight:700; font-size:14px;">יום ה׳, 17.7 · 20:00</div>
+          <div class="card-meta"><span>📍 מגרש עירוני, כפר סבא</span><span>👥 8/10 אישרו</span></div>
+        </div>
+      </div>
+
+      <div style="padding:10px 20px 24px;">
+        <button class="btn btn-primary" onclick="joinFlow()">בקשה להצטרפות לקבוצה</button>
+        <p style="text-align:center; font-size:11.5px; color:var(--ink-soft); margin-top:10px; line-height:1.6;">הצ'אט הקבוצתי ייפתח לצפייה לאחר אישור ההצטרפות</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8. הקמת קבוצה ============ -->
+  <section class="screen" id="screen-createGroup">
+    <div class="topbar" style="padding-top:calc(env(safe-area-inset-top,0px) + 16px);">
+      <button class="back-btn" style="color:var(--ink);" onclick="goBack()">→</button>
+      <h1 style="font-size:20px;">הקמת קבוצה</h1>
+      <div style="width:24px;"></div>
+    </div>
+    <div class="scroll">
+      <div class="field"><label>ענף ספורט</label>
+        <select>
+          <option>⚽ כדורגל</option>
+          <option>🏀 כדורסל</option>
+          <option>🏐 כדורעף</option>
+          <option>🎾 פאדל</option>
+          <option>🎾 טניס</option>
+          <option>🏃 ריצה</option>
+          <option>🚴 רכיבה</option>
+          <option>🧘 יוגה</option>
+          <option>♟️ שחמט</option>
+          <option>🏊 שחייה</option>
+          <option>🤾 כדוריד</option>
+          <option>🏊‍♂️ טריאתלון</option>
+          <option>🚶 הליכה</option>
+          <option>🤸 פילאטיס</option>
+          <option>🥊 אגרוף</option>
+          <option>🏋️ כושר קבוצתי</option>
+          <option>🎯 סקווש</option>
+          <option>🥋 אומנויות לחימה</option>
+          <option>⛳ גולף</option>
+          <option>🎱 ביליארד</option>
+          <option>🎳 באולינג</option>
+          <option>🏄 SUP / גלישה</option>
+          <option>🛹 סקייטבורד</option>
+          <option>🏅 אתלטיקה</option>
+        </select>
+      </div>
+
+      <div class="field-divider"></div>
+      <div class="field"><label>שם הקבוצה</label><input placeholder="לדוגמה: הפועל הצפון"></div>
+      <div class="field"><label>אזור</label>
+        <select>
+          <option>צפון</option>
+          <option>חיפה והקריות</option>
+          <option selected>מרכז</option>
+          <option>שרון</option>
+          <option>גוש דן</option>
+          <option>ירושלים והסביבה</option>
+          <option>דרום</option>
+          <option>יהודה ושומרון</option>
+        </select>
+      </div>
+      <div class="field"><label>יישוב</label><input placeholder="עיר / יישוב"></div>
+      <div class="field"><label>מספר משתתפים</label><input placeholder="לדוגמה: 20" type="number"></div>
+      <div class="field">
+        <label>טווח גילאים</label>
+        <div style="display:flex; gap:10px;">
+          <input placeholder="מגיל" type="number">
+          <input placeholder="עד גיל" type="number">
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:8px;"><label>תנאי הצטרפות</label></div>
+      <div class="tag-list" id="join-conditions">
+        <div class="tag-chip">מגורים באזור השרון <button onclick="this.parentElement.remove()">✕</button></div>
+        <div class="tag-chip">אישור נוכחות סדיר <button onclick="this.parentElement.remove()">✕</button></div>
+      </div>
+      <div style="padding:0 20px 14px;">
+        <button class="add-tag-btn" onclick="addJoinCondition()">➕ הוספת תנאי</button>
+      </div>
+
+      <div class="field"><label>תיאור הקבוצה</label><textarea rows="3" placeholder="ספרו על הקבוצה, רמת המשחק, אווירה..."></textarea></div>
+
+      <div style="padding:10px 20px 24px;">
+        <button class="btn btn-primary" onclick="createdToast('הקבוצה נוצרה 🎉'); go('myGroups')">צור קבוצה</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 9. יומן משחקים ============ -->
+  <section class="screen" id="screen-calendar">
+    <div class="topbar">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="icon-btn" onclick="goBack()">→</button>
+        <div><span class="kicker">כל הקבוצות שלך</span><h1>יומן</h1></div>
+      </div>
+      <button class="avatar-btn" style="width:34px;height:34px;font-size:12px;" onclick="go('profile')">דכ</button>
+    </div>
+    <div class="scroll">
+      <div class="seg-tabs">
+        <div class="chip active" onclick="calendarTab(this,'upcoming')">אירועים קרובים</div>
+        <div class="chip" onclick="calendarTab(this,'past')">אירועים שהיו</div>
+      </div>
+      <div class="field-divider"></div>
+
+      <div id="cal-upcoming">
+        <span class="section-label">חמישי, 17 ביולי</span>
+        <div class="card">
+          <div class="card-body" style="display:flex; align-items:center; gap:14px; padding:14px 16px;">
+            <div style="text-align:center; min-width:44px;">
+              <div style="font-family:'Rubik'; font-weight:900; font-size:20px; color:var(--pitch);">20:00</div>
+            </div>
+            <div style="flex:1;">
+              <div style="font-weight:700; font-size:14px;">⚽ הפועל הצפון נגד מכבי דרום</div>
+              <div class="card-meta" style="margin-top:4px;"><span>📍 מגרש עירוני, כפ״ס</span><span>👥 8/10</span></div>
+            </div>
+          </div>
+        </div>
+
+        <span class="section-label">שישי, 18 ביולי</span>
+        <div class="card">
+          <div class="card-body" style="display:flex; align-items:center; gap:14px; padding:14px 16px;">
+            <div style="text-align:center; min-width:44px;">
+              <div style="font-family:'Rubik'; font-weight:900; font-size:20px; color:var(--orange);">07:00</div>
+            </div>
+            <div style="flex:1;">
+              <div style="font-weight:700; font-size:14px;">🏃 ריצת בוקר בפארק</div>
+              <div class="card-meta" style="margin-top:4px;"><span>📍 פארק הירקון</span><span>👥 12/15</span></div>
+            </div>
+          </div>
+        </div>
+
+        <span class="section-label">ראשון, 20 ביולי</span>
+        <div class="card">
+          <div class="card-body" style="display:flex; align-items:center; gap:14px; padding:14px 16px;">
+            <div style="text-align:center; min-width:44px;">
+              <div style="font-family:'Rubik'; font-weight:900; font-size:20px; color:var(--pitch);">19:30</div>
+            </div>
+            <div style="flex:1;">
+              <div style="font-weight:700; font-size:14px;">🎾 פאדל בוקר · שרון</div>
+              <div class="card-meta" style="margin-top:4px;"><span>📍 מועדון פאדל הרצליה</span><span>👥 4/4 מלא</span></div>
+            </div>
+          </div>
+        </div>
+
+        <span class="section-label">חמישי, 24 ביולי</span>
+        <div class="card">
+          <div class="card-body" style="display:flex; align-items:center; gap:14px; padding:14px 16px;">
+            <div style="text-align:center; min-width:44px;">
+              <div style="font-family:'Rubik'; font-weight:900; font-size:20px; color:var(--pitch);">20:00</div>
+            </div>
+            <div style="flex:1;">
+              <div style="font-weight:700; font-size:14px;">⚽ הפועל הצפון · אימון קבוצתי</div>
+              <div class="card-meta" style="margin-top:4px;"><span>📍 מגרש עירוני, כפ״ס</span><span>👥 3/10</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cal-past" style="display:none;">
+        <span class="section-label">חמישי, 10 ביולי</span>
+        <div class="card" style="opacity:0.75;">
+          <div class="card-body" style="display:flex; align-items:center; gap:14px; padding:14px 16px;">
+            <div style="text-align:center; min-width:44px;">
+              <div style="font-family:'Rubik'; font-weight:900; font-size:20px; color:var(--ink-soft);">20:00</div>
+            </div>
+            <div style="flex:1;">
+              <div style="font-weight:700; font-size:14px;">⚽ הפועל הצפון נגד הפועל דרום</div>
+              <div class="card-meta" style="margin-top:4px;"><span>📍 מגרש עירוני, כפ״ס</span><span>👥 9/10 הגיעו</span></div>
+            </div>
+          </div>
+        </div>
+
+        <span class="section-label">ראשון, 6 ביולי</span>
+        <div class="card" style="opacity:0.75;">
+          <div class="card-body" style="display:flex; align-items:center; gap:14px; padding:14px 16px;">
+            <div style="text-align:center; min-width:44px;">
+              <div style="font-family:'Rubik'; font-weight:900; font-size:20px; color:var(--ink-soft);">19:30</div>
+            </div>
+            <div style="flex:1;">
+              <div style="font-weight:700; font-size:14px;">🎾 פאדל בוקר · שרון</div>
+              <div class="card-meta" style="margin-top:4px;"><span>📍 מועדון פאדל הרצליה</span><span>👥 4/4 הגיעו</span></div>
+            </div>
+          </div>
+        </div>
+
+        <span class="section-label">חמישי, 3 ביולי</span>
+        <div class="card" style="opacity:0.75;">
+          <div class="card-body" style="display:flex; align-items:center; gap:14px; padding:14px 16px;">
+            <div style="text-align:center; min-width:44px;">
+              <div style="font-family:'Rubik'; font-weight:900; font-size:20px; color:var(--ink-soft);">20:00</div>
+            </div>
+            <div style="flex:1;">
+              <div style="font-weight:700; font-size:14px;">⚽ הפועל הצפון · אימון קבוצתי</div>
+              <div class="card-meta" style="margin-top:4px;"><span>📍 מגרש עירוני, כפ״ס</span><span>👥 7/10 הגיעו</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 10. יצירת משחק ============ -->
+  <section class="screen" id="screen-createGame">
+    <div class="topbar" style="padding-top:calc(env(safe-area-inset-top,0px) + 16px);">
+      <button class="back-btn" style="color:var(--ink);" onclick="goBack()">→</button>
+      <h1 style="font-size:20px;">קביעת משחק</h1>
+      <div style="width:24px;"></div>
+    </div>
+    <div class="scroll">
+      <div class="field"><label>קבוצה</label>
+        <select><option>הפועל הצפון · כדורגל</option><option>פאדל בוקר · שרון</option></select>
+      </div>
+      <div class="field">
+        <label>תאריך ושעה</label>
+        <div style="display:flex; gap:10px;">
+          <input type="date">
+          <input type="time">
+        </div>
+      </div>
+      <div class="field"><label>מיקום</label><input placeholder="שם המגרש / מתחם"></div>
+      <div class="field"><label>מספר משתתפים</label><input type="number" placeholder="לדוגמה: 10"></div>
+      <div class="field"><label>הערות</label><textarea rows="2" placeholder="ציוד נדרש, עלות מגרש וכו׳"></textarea></div>
+      <div class="field" style="display:flex; align-items:center; gap:10px; flex-direction:row-reverse; justify-content:flex-end;">
+        <input type="checkbox" checked style="width:auto;">
+        <label style="margin:0;">שליחת תזכורת לחברי הקבוצה</label>
+      </div>
+      <div style="padding:10px 20px 24px;">
+        <button class="btn btn-primary" onclick="createdToast('המשחק נוסף ליומן 📅'); go('calendar')">הוספה ליומן הקבוצתי</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 11. צ'אט ============ -->
+  <section class="screen" id="screen-chat">
+    <div class="hero" style="padding:calc(env(safe-area-inset-top,0px) + 40px) 20px 16px;">
+      <button class="back-btn" onclick="goBack()">→ חזרה</button>
+      <h1 style="font-size:22px; margin-top:8px;">צ'אט · הפועל הצפון</h1>
+      <p style="font-size:12px;">18 חברים · 4 מחוברים עכשיו</p>
+    </div>
+    <div class="scroll" id="chat-messages" style="padding-bottom:80px; padding-top:14px;">
+      <div class="msg-row"><div><div class="msg-sender">איתי</div><div class="msg-bubble">מי מגיע מחר ל-20:00?</div></div></div>
+      <div class="msg-row"><div><div class="msg-bubble">אני בפנים, מביא כדורים 🏐</div></div></div>
+      <div class="msg-row me"><div class="msg-bubble">גם אני מגיע, שולח מיקום למגרש</div></div>
+      <div class="msg-row"><div><div class="msg-bubble">📍 מיקום שותף: מגרש עירוני, כפ״ס</div></div></div>
+      <div class="msg-row"><div><div class="msg-sender">רותם</div><div class="msg-bubble">מישהו יודע אם יש חניה בסביבה?</div></div></div>
+      <div class="msg-row me"><div class="msg-bubble">כן, יש חניון ליד הכניסה הראשית</div></div>
+    </div>
+    <div style="position:absolute; bottom:0; left:0; right:0; background:var(--card); padding:12px 16px; display:flex; gap:8px; border-top:1px solid var(--line);">
+      <input id="chat-input" placeholder="כתבו הודעה..." style="flex:1; border:1.5px solid var(--line); border-radius:100px; padding:10px 16px; font-family:'Heebo'; font-size:16px;" onkeydown="if(event.key==='Enter')sendChatMessage()">
+      <button class="icon-btn" style="background:var(--pitch); color:#fff;" onclick="sendChatMessage()">➤</button>
+    </div>
+  </section>
+
+  <!-- ============ 12. פרופיל ============ -->
+  <section class="screen" id="screen-profile">
+    <div class="hero" style="padding:calc(env(safe-area-inset-top,0px) + 40px) 20px 30px; text-align:center;">
+      <button class="back-btn" style="position:absolute; top:calc(env(safe-area-inset-top,0px) + 40px); left:20px;" onclick="goBack()">→</button>
+      <div style="width:72px; height:72px; border-radius:50%; background:var(--orange); margin:0 auto 10px; display:flex; align-items:center; justify-content:center; font-family:'Rubik'; font-weight:900; font-size:26px;">דכ</div>
+      <h1 style="font-size:22px;">דני כהן</h1>
+      <p style="font-size:12px;">כפר סבא · חבר מאז 2024</p>
+    </div>
+    <div class="scroll" style="margin-top:-16px;">
+      <div class="stat-row" style="margin-top:10px;">
+        <div class="stat-box"><div class="num">3</div><div class="lbl">קבוצות</div></div>
+        <div class="stat-box"><div class="num">48</div><div class="lbl">סה"כ מפגשים</div></div>
+      </div>
+
+      <span class="section-label">ענפי ספורט מועדפים</span>
+      <div class="chip-row" style="flex-wrap:wrap; overflow:visible;">
+        <div class="chip active">⚽ כדורגל</div>
+        <div class="chip active">🎾 פאדל</div>
+        <div class="chip active">🏃 ריצה</div>
+      </div>
+
+      <div class="field-divider"></div>
+      <span class="section-label">הקבוצות שלי</span>
+      <div class="card" onclick="openGroupDetail(true)">
+        <div class="card-body" style="display:flex; align-items:center; gap:12px;">
+          <div style="width:40px;height:40px;border-radius:12px;background:var(--pitch);"></div>
+          <div><div style="font-weight:700; font-size:13.5px;">הפועל הצפון</div><div style="font-size:11.5px; color:var(--ink-soft);">👑 מנהל קבוצה</div></div>
+        </div>
+      </div>
+      <div class="card" onclick="openGroupDetail(false)">
+        <div class="card-body" style="display:flex; align-items:center; gap:12px;">
+          <div style="width:40px;height:40px;border-radius:12px;background:var(--orange);"></div>
+          <div><div style="font-weight:700; font-size:13.5px;">פאדל בוקר · שרון</div><div style="font-size:11.5px; color:var(--ink-soft);">חבר</div></div>
+        </div>
+      </div>
+
+      <div style="padding:6px 20px 24px;">
+        <button class="btn btn-ghost" onclick="go('map')">🗺️ מפת מגרשים ומתחמים</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 13. מפת מגרשים ============ -->
+  <section class="screen" id="screen-map">
+    <div class="topbar" style="padding-top:calc(env(safe-area-inset-top,0px) + 16px);">
+      <button class="back-btn" style="color:var(--ink);" onclick="goBack()">→</button>
+      <h1 style="font-size:20px;">מפת מגרשים</h1>
+      <div style="width:24px;"></div>
+    </div>
+    <div class="scroll">
+      <div class="chip-row">
+        <div class="chip active" onclick="chipSelect(this)">הכל</div>
+        <div class="chip" onclick="chipSelect(this)">⚽ מגרשי כדורגל</div>
+        <div class="chip" onclick="chipSelect(this)">🎾 קורטים</div>
+        <div class="chip" onclick="chipSelect(this)">🏀 סלים</div>
+      </div>
+      <div class="map-wrap">
+        <svg width="100%" height="100%" viewBox="0 0 350 340" xmlns="http://www.w3.org/2000/svg">
+          <rect width="350" height="340" fill="#DCE7DE"/>
+          <path d="M0 60 H350 M0 140 H350 M0 220 H350 M0 300 H350" stroke="#C7D6C9" stroke-width="2"/>
+          <path d="M60 0 V340 M140 0 V340 M220 0 V340 M300 0 V340" stroke="#C7D6C9" stroke-width="2"/>
+          <rect x="10" y="70" width="90" height="60" rx="8" fill="#c9dccb"/>
+          <rect x="180" y="150" width="70" height="90" rx="8" fill="#c9dccb"/>
+          <rect x="240" y="30" width="80" height="50" rx="8" fill="#c9dccb"/>
+        </svg>
+        <div class="pin" style="top:38%; left:28%;" onclick="createdToast('מגרש עירוני · כפר סבא')"><span>⚽</span></div>
+        <div class="pin" style="top:62%; left:58%;" onclick="createdToast('קורט פאדל · הרצליה')"><span>🎾</span></div>
+        <div class="pin" style="top:22%; left:72%;" onclick="createdToast('מגרש כדורסל · רעננה')"><span>🏀</span></div>
+        <div class="pin me" style="top:50%; left:46%;"><span>📍</span></div>
+      </div>
+      <div style="padding:16px 20px 24px;">
+        <div class="card" style="cursor:default;">
+          <div class="card-body">
+            <div style="font-weight:700; font-size:13.5px;">מגרש עירוני · כפר סבא</div>
+            <div class="card-meta"><span>⚽ דשא סינטטי</span><span>📍 2.1 ק"מ ממך</span></div>
+          </div>
+        </div>
+        <button class="btn btn-ghost" onclick="createdToast('המיקום שותף עם הקבוצה 📍')">שיתוף מיקום נוכחי</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" style="position:absolute; bottom:100px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--pitch-dark); color:#fff; padding:10px 20px; border-radius:100px; font-size:12.5px; font-weight:600; opacity:0; transition:.25s; z-index:100; white-space:nowrap;"></div>
+
+  <!-- ============ Bottom nav ============ -->
+  <nav class="navbar" id="navbar" style="display:none;">
+    <button class="nav-btn" data-tab="home" onclick="go('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+      בית
+    </button>
+    <button class="nav-btn" data-tab="myGroups" onclick="go('myGroups')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      הקבוצות שלי
+    </button>
+    <button class="nav-fab" onclick="go('search')">＋</button>
+    <button class="nav-btn" onclick="go('createGroup')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22V4a1 1 0 011-1h11l-2 5 2 5H6"/></svg>
+      הקמת קבוצה
+    </button>
+    <button class="nav-btn" data-tab="calendar" onclick="go('calendar')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      יומן
+    </button>
+  </nav>
+</div>
+
+<script>
+  const noNavScreens = ['auth']; // only the login screen hides the bottom bar
+  let navStack = [];
+  function go(name, _isBack){
+    const current = document.querySelector('.screen.active');
+    if(!_isBack && current && current.id !== 'screen-'+name){
+      navStack.push(current.id.replace('screen-',''));
+    }
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('screen-'+name).classList.add('active');
+    const nav = document.getElementById('navbar');
+    nav.style.display = noNavScreens.includes(name) ? 'none' : 'flex';
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    const activeBtn = document.querySelector('.nav-btn[data-tab="'+name+'"]');
+    if(activeBtn) activeBtn.classList.add('active');
+    const scrollEl = document.querySelector('#screen-'+name+' .scroll');
+    if(scrollEl) scrollEl.scrollTop = 0;
+  }
+  function goBack(){
+    const prev = navStack.pop() || 'home';
+    go(prev, true);
+  }
+  function setAuthTab(el, mode){
+    document.querySelectorAll('.pill-toggle button').forEach(b=>b.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('auth-extra').style.display = mode==='signup' ? 'block' : 'none';
+  }
+  function chipSelect(el){
+    el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function toggleResultsView(el, mode){
+    chipSelect(el);
+    document.getElementById('results-list').style.display = mode==='list' ? 'block' : 'none';
+    document.getElementById('results-map').style.display = mode==='map' ? 'block' : 'none';
+  }
+  function tileSelect(el){
+    el.parentElement.querySelectorAll('.sport-tile').forEach(t=>{t.style.outline='none'; t.style.boxShadow='0 4px 10px rgba(13,35,23,0.06)';});
+    el.style.outline='2.5px solid var(--pitch)';
+    el.style.boxShadow='0 4px 14px rgba(23,64,43,0.25)';
+  }
+  function joinFlow(){
+    createdToast('בקשת ההצטרפות נשלחה למנהל ✅');
+  }
+  function openGroupDetail(isManager){
+    const scr = document.getElementById('screen-groupDetail');
+    scr.classList.toggle('is-manager', !!isManager);
+    go('groupDetail');
+  }
+  function postAnnouncement(){
+    const input = document.getElementById('announce-input');
+    const txt = input.value.trim();
+    if(!txt) return;
+    const wrap = document.getElementById('announce-extra');
+    const card = document.createElement('div');
+    card.className = 'announce-card';
+    card.innerHTML = '<div class="pin-label">📌 מנהל הקבוצה</div><div class="txt"></div><div class="meta">נשלח ע"י דני · עכשיו</div>';
+    card.querySelector('.txt').textContent = txt;
+    wrap.prepend(card);
+    input.value = '';
+    createdToast('ההודעה פורסמה לקבוצה ✅');
+  }
+  function calendarTab(el, mode){
+    chipSelect(el);
+    document.getElementById('cal-upcoming').style.display = mode==='upcoming' ? 'block' : 'none';
+    document.getElementById('cal-past').style.display = mode==='past' ? 'block' : 'none';
+  }
+  function toggleMoreSports(btn){
+    const grid = document.getElementById('search-sport-grid');
+    const hidden = grid.querySelectorAll('.extra-sport');
+    const isOpen = btn.dataset.open === 'true';
+    hidden.forEach(t => t.style.display = isOpen ? 'none' : '');
+    btn.dataset.open = isOpen ? 'false' : 'true';
+    btn.querySelector('.name').textContent = isOpen ? 'עוד' : 'פחות';
+    btn.querySelector('.emo').textContent = isOpen ? '➕' : '➖';
+  }
+  function addJoinCondition(){
+    const txt = prompt('מה תנאי ההצטרפות שברצונך להוסיף?');
+    if(!txt || !txt.trim()) return;
+    const list = document.getElementById('join-conditions');
+    const chip = document.createElement('div');
+    chip.className = 'tag-chip';
+    chip.innerHTML = '<span></span><button onclick="this.parentElement.remove()">✕</button>';
+    chip.querySelector('span').textContent = txt.trim();
+    list.appendChild(chip);
+  }
+  function sendChatMessage(){
+    const input = document.getElementById('chat-input');
+    const txt = input.value.trim();
+    if(!txt) return;
+    const wrap = document.getElementById('chat-messages');
+    const row = document.createElement('div');
+    row.className = 'msg-row me';
+    row.innerHTML = '<div class="msg-bubble"></div>';
+    row.querySelector('.msg-bubble').textContent = txt;
+    wrap.appendChild(row);
+    wrap.scrollTop = wrap.scrollHeight;
+    input.value = '';
+  }
+  function createdToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.opacity = 1;
+    t.style.transform = 'translateX(-50%) translateY(0)';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(()=>{
+      t.style.opacity = 0;
+      t.style.transform = 'translateX(-50%) translateY(20px)';
+    }, 2200);
+  }
+  // init default tile selection styling on any screen containing sport tiles
+  document.querySelectorAll('.sport-tile').forEach(t=>{t.style.boxShadow='0 4px 10px rgba(13,35,23,0.06)';});
+  document.querySelectorAll('.active-tile').forEach(t=>{
+    t.style.outline='2.5px solid var(--pitch)';
+    t.style.boxShadow='0 4px 14px rgba(23,64,43,0.25)';
+  });
+</script>
+</body>
+</html>
